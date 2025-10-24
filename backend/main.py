@@ -1,7 +1,9 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, EmailStr
 from typing import List, Optional
+from pathlib import Path
 
 app = FastAPI(title="Yashwanth Portfolio API")
 
@@ -194,3 +196,8 @@ async def contact(message: ContactMessage):
 @app.get("/")
 async def root():
     return {"service": "Yashwanth Portfolio API", "docs": "/docs"}
+
+# Serve built frontend if available
+DIST_DIR = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if DIST_DIR.exists():
+    app.mount("/", StaticFiles(directory=str(DIST_DIR), html=True), name="frontend")
